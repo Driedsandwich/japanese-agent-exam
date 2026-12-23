@@ -1,0 +1,21 @@
+// ABI source: https://github.com/Terminal-3/agent-vault-starter/tree/1c133f9035ed92db793daef0ce464beb87608014/wit
+package z:ja-exam@0.1.0;
+
+world ja-exam {
+  import host:tenant/tenant-context@2.0.0;
+  import host:interfaces/kv-store@2.4.0;
+
+  export contracts;
+}
+
+interface contracts {
+  record generic-input {
+    input: option<list<u8>>,
+    user-profile: option<list<u8>>,
+    context: option<list<u8>>,
+  }
+
+  grade: func(req: generic-input) -> result<list<u8>, string>;
+  stats: func(req: generic-input) -> result<list<u8>, string>;
+  practice: func(req: generic-input) -> result<list<u8>, string>;
+}

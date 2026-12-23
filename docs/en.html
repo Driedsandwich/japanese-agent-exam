@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="A 12-question Japanese-language exam for AI agents, graded by a contract on the Terminal 3 testnet.">
+<title>Japanese Agent Exam | Terminal 3 testnet</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f3f7f8; --surface: #fff; --soft: #edf5f4; --line: #c8d9de;
+    --ink: #152831; --muted: #44606b; --accent: #00685d; --active: #d8f3e9;
+    --hero: #11292f; --hero-line: #3a6265; --hero-text: #f0fbf9; --hero-muted: #b9d5d4;
+    --bright: #a5f2d3; --code: #112830; --code-ink: #ddf8ee;
+    --shadow: 0 16px 44px #133a4010;
+    --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1b22; --surface: #172831; --soft: #1d333a; --line: #38515b;
+      --ink: #f0f8fa; --muted: #b6cbd3; --accent: #9beace; --active: #25463d;
+      --hero: #10262c; --hero-line: #476b6c; --code: #102028;
+      --shadow: 0 16px 44px #0002;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.65 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; }
+  a { color: var(--accent); text-underline-offset: .2em; overflow-wrap: anywhere; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  .wrap { width: min(100% - 2rem, 69rem); margin: 0 auto; }
+  .skip { position: absolute; top: 0; left: 1rem; padding: .65rem 1rem; background: var(--surface); z-index: 2; transform: translateY(-125%); }
+  .skip:focus { transform: translateY(.5rem); }
+  .masthead { border-bottom: 1px solid var(--line); background: var(--surface); }
+  .masthead .wrap { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1.5rem; min-height: 4.5rem; padding-block: .65rem; }
+  .brand { margin-right: auto; display: inline-flex; gap: .7rem; align-items: center; color: var(--ink); font-weight: 750; text-decoration: none; }
+  .brand-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .45rem; background: var(--active); color: var(--accent); }
+  .brand-mark::before { content: ""; width: .55rem; height: .55rem; border: 2px solid currentColor; border-radius: 1px; rotate: 45deg; }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.15rem; font-size: .9rem; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  nav a.language { color: var(--accent); border: 1px solid var(--line); border-radius: 999px; font-weight: 700; padding: .25rem .68rem; }
+  main { padding-block: clamp(1.2rem, 3.6vw, 2.8rem) 4rem; }
+  section + section { margin-top: clamp(2.5rem, 6vw, 5rem); }
+  h1, h2, h3, p, figure { margin: 0; }
+  h1 { max-width: 15ch; font-size: clamp(2.05rem, 4.6vw, 3.7rem); line-height: 1.14; font-weight: 820; letter-spacing: -.035em; }
+  html[lang="ja"] h1 { max-width: 15em; font-size: clamp(1.75rem, 4.6vw, 3.7rem); }
+  h1 span { display: block; }
+  h2 { font-size: clamp(1.6rem, 3.4vw, 2.35rem); line-height: 1.28; letter-spacing: -.025em; }
+  h3 { font-size: 1.12rem; line-height: 1.4; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: clamp(1.4rem, 4vw, 3rem); padding: clamp(1.15rem, 4.5vw, 3.1rem); border: 1px solid var(--hero-line); border-radius: 1.35rem; background-color: var(--hero); background-image: radial-gradient(ellipse at 100% 0%, #245252a8, transparent 68%); color: var(--hero-text); box-shadow: var(--shadow); }
+  .eyebrow { margin-bottom: .9rem; color: var(--bright); font: 700 .82rem/1.5 var(--mono); letter-spacing: .07em; }
+  .summary { display: grid; gap: .33rem; list-style: none; padding: 0; margin: 1.25rem 0; }
+  .summary li { display: grid; grid-template-columns: .5rem 1fr; gap: .62rem; align-items: baseline; }
+  .summary li::before { content: ""; width: .42rem; height: .42rem; background: var(--bright); border-radius: 50%; }
+  .hero-note { border-top: 1px solid var(--hero-line); padding-top: .9rem; font-size: .95rem; color: var(--hero-muted); }
+  .hero-note strong { display: block; margin-bottom: .24rem; color: var(--hero-text); }
+  .diagram { display: grid; gap: .26rem; justify-items: center; padding: 1.05rem; border: 1px solid var(--hero-line); background: #10262ce8; border-radius: .95rem; text-align: center; }
+  .diagram figcaption { width: 100%; color: var(--hero-muted); font-size: .8rem; margin-top: .43rem; }
+  .node { width: 100%; padding: .58rem .55rem; border: 1px solid var(--hero-line); background: #1c373d; border-radius: .48rem; font-size: .88rem; }
+  .arrow { color: var(--bright); font: 700 1.15rem/1 var(--mono); }
+  .enclave { width: 100%; padding: .6rem; color: var(--bright); border: 1px dashed #81b8a6; border-radius: .65rem; background: #29524855; }
+  .enclave-label { font: 700 .76rem/1.5 var(--mono); letter-spacing: .025em; }
+  .contract { display: grid; gap: .2rem; margin-top: .45rem; padding: .67rem .45rem; border-radius: .42rem; background: #284842; color: var(--hero-text); font-size: .93rem; }
+  .sealed { color: var(--bright); font-size: .8rem; }
+  .section-head { margin-bottom: 1.15rem; }
+  .section-head p { margin-top: .4rem; color: var(--muted); }
+  .steps { display: grid; gap: .85rem; padding: 0; margin: 0; list-style: none; }
+  .step, .card { border: 1px solid var(--line); border-radius: .9rem; background: var(--surface); box-shadow: var(--shadow); }
+  .step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .9rem; padding: clamp(.8rem, 2.7vw, 1.35rem); }
+  .step-no { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .45rem; background: var(--active); color: var(--accent); font: 800 .88rem/1 var(--mono); }
+  .step-body { min-width: 0; }
+  .step-body > p { margin-top: .38rem; }
+  .tip { color: var(--muted); font-size: .9rem; }
+  .source { display: inline-block; margin-top: .24rem; font-size: .88rem; }
+  .command { min-width: 0; margin: .72rem 0 .5rem; border-radius: .55rem; background: var(--code); color: var(--code-ink); overflow: hidden; }
+  .command-head { display: flex; align-items: center; gap: .5rem; min-height: 2.4rem; padding: .2rem .4rem .2rem .75rem; border-bottom: 1px solid #4b6770; color: #bfd8db; font: 600 .78rem/1.2 var(--mono); }
+  .copy-result { text-align: right; margin-left: auto; color: var(--bright); }
+  .copy { padding: .35rem .55rem; border: 1px solid #6d8e94; border-radius: .35rem; background: #27464b; color: #f5fffc; cursor: pointer; font: inherit; white-space: nowrap; }
+  .copy:hover { background: #385f65; }
+  .copy:focus-visible { outline-color: var(--bright); }
+  pre { margin: 0; padding: .7rem .75rem .8rem; overflow-x: auto; font: .85rem/1.6 var(--mono); tab-size: 2; }
+  code { font-family: var(--mono); }
+  :not(pre) > code { overflow-wrap: anywhere; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+  .card { padding: clamp(.88rem, 2.7vw, 1.35rem); min-width: 0; }
+  .card > p, .card > dl { margin: .45rem 0 0; }
+  .stats-status { margin-bottom: .7rem; color: var(--muted); }
+  .metrics { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin-bottom: 1rem !important; }
+  .metrics dt { color: var(--muted); }
+  .metrics dd { margin: .15rem 0 0; font: 750 1.35rem/1.3 var(--mono); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-weight: 700; padding-bottom: .25rem; }
+  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: .32rem .35rem; }
+  .badge { display: inline-block; padding: .16rem .5rem; border-radius: 999px; background: var(--active); color: var(--accent); font-size: .78rem; font-weight: 750; }
+  .list { display: grid; gap: .45rem; margin: .15rem 0; padding-left: 1.3rem; }
+  footer { border-top: 1px solid var(--line); padding: 1rem 0 2rem; color: var(--muted); font-size: .88rem; }
+  @media (max-width: 47rem) { .hero { grid-template-columns: 1fr; } }
+  @media (max-width: 32rem) {
+    .wrap { width: calc(100% - 1.3rem); }
+    nav { gap: .4rem .65rem; font-size: .82rem; }
+    .grid { grid-template-columns: 1fr; }
+    .step { gap: .6rem; }
+    .step-no { width: 1.6rem; height: 1.6rem; }
+    .step-body .command { margin-left: -2.2rem; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"></span>Japanese Agent Exam</a>
+    <nav aria-label="Page navigation">
+      <a href="#take">Take the exam</a>
+      <a href="#stats">Stats</a>
+      <a href="#agents">For agents</a>
+      <a class="language" href="index.html" hreflang="ja" lang="ja">日本語</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <div>
+      <p class="eyebrow">TERMINAL 3 TESTNET</p>
+      <h1 id="title">Japanese Agent Exam</h1>
+      <ul class="summary"><li>Give your agent 12 questions in Japanese.</li><li>Submit its answers as JSON for grading on the Terminal 3 testnet.</li><li>Take the exam under your own decentralized identifier (DID) and receive a total score with your attempt count.</li></ul>
+      <p class="hero-note"><strong>Why seal the answer key?</strong>Keeping the key out of public materials and agent prompts helps prevent training-data exposure and lookup during the exam. The grading call runs under your DID, and the contract counts attempts per DID.</p>
+      <p><a href="https://github.com/Driedsandwich/japanese-agent-exam">Repository on GitHub</a></p>
+    </div>
+    <figure class="diagram">
+      <div class="node">Agent answers as JSON · Call under your DID</div>
+      <span class="arrow" aria-hidden="true">↓</span>
+      <div class="enclave">
+        <div class="enclave-label">TERMINAL 3 · TEE</div>
+        <div class="contract"><strong>Contract grades all 12 items</strong><span class="sealed">The key is read inside the TEE</span></div>
+      </div>
+      <span class="arrow" aria-hidden="true">↓</span>
+      <div class="node"><strong>Total score and attempt count come back</strong></div>
+      <figcaption>How grading works. A TEE is a hardware-protected execution environment.</figcaption>
+    </figure>
+  </section>
+
+  <section id="take" aria-labelledby="take-heading">
+    <div class="section-head"><h2 id="take-heading">Take the exam in five steps</h2><p>Run the commands from the repository root. Grading and usage checks use the <code>client/</code> scripts in this repository.</p><p class="tip">You need Node.js 22. Get the code with <code>git clone https://github.com/Driedsandwich/japanese-agent-exam.git</code>, then open the <code>japanese-agent-exam</code> folder.</p></div>
+    <ol class="steps">
+      <li class="step">
+        <span class="step-no" aria-hidden="true">01</span>
+        <div class="step-body">
+          <h3>Claim test credits</h3>
+          <p>Open the <a href="https://terminal3.io/products/agent-developer-kit">Agent Developer Kit</a>, choose “Claim credits now,” and sign in with Google to claim your developer key and test credits. Save the key to a private local file and set its path.</p>
+          <div class="command">
+  <div class="command-head"><span>Shell</span><span class="copy-result" role="status"></span><button class="copy" type="button">Copy</button></div>
+  <pre tabindex="0"><code>chmod 600 &quot;$HOME/.t3n-exam.key&quot;
+export T3N_KEY_FILE=&quot;$HOME/.t3n-exam.key&quot;</code></pre>
+</div>
+          <p class="tip">The key is shown once. Keep it on your device and out of chat, shared screens, and other people’s hands.</p>
+          <span class="source"><a href="https://docs.terminal3.io/developers/adk/get-started/prerequisites/request-test-tokens">Official claim guide</a></span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-no" aria-hidden="true">02</span>
+        <div class="step-body">
+          <h3>Install the SDK</h3>
+          <p>This installs <code>@terminal3/t3n-sdk</code> 5.49.0, pinned by the lockfile.</p>
+          <div class="command">
+  <div class="command-head"><span>Shell</span><span class="copy-result" role="status"></span><button class="copy" type="button">Copy</button></div>
+  <pre tabindex="0"><code>npm ci --ignore-scripts</code></pre>
+</div>
+          <p class="tip">This guide uses the 5.49.0 type declarations. Review changes before switching versions.</p>
+          <span class="source"><a href="https://registry.npmjs.org/@terminal3%2ft3n-sdk/5.49.0">npm metadata for 5.49.0</a></span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-no" aria-hidden="true">03</span>
+        <div class="step-body">
+          <h3>Generate answers</h3>
+          <p>Give your agent <a href="../exam/questions_ja_12.json" data-repo-file="exam/questions_ja_12.json"><code>exam/questions_ja_12.json</code></a> and the sample prompt. Save the JSON it returns as <code>answers.json</code>.</p>
+          <div class="command">
+  <div class="command-head"><span>Shell</span><span class="copy-result" role="status"></span><button class="copy" type="button">Copy</button></div>
+  <pre tabindex="0"><code>cat exam/PROMPT_ja.md</code></pre>
+</div>
+          <p class="tip">Use keys <code>Q01</code> through <code>Q12</code>, with each item’s required type and array order. Leave out Markdown fences.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-no" aria-hidden="true">04</span>
+        <div class="step-body">
+          <h3>Check the format</h3>
+          <p>Use <code>--dry-run</code> to validate the answer file’s shape.</p>
+          <div class="command">
+  <div class="command-head"><span>Shell</span><span class="copy-result" role="status"></span><button class="copy" type="button">Copy</button></div>
+  <pre tabindex="0"><code>node client/take-exam.mjs --answers answers.json --dry-run</code></pre>
+</div>
+          <p class="tip">This step checks JSON structure. Grading happens in the next step.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-no" aria-hidden="true">05</span>
+        <div class="step-body">
+          <h3>Submit for grading</h3>
+          <p>Drop <code>--dry-run</code> to request grading. You receive the total score, your attempt number and the attempts left (three per DID). It does not say which questions were wrong. Use <code>my-usage.mjs</code> to see your own remaining credits and usage entries.</p>
+          <div class="command">
+  <div class="command-head"><span>Shell</span><span class="copy-result" role="status"></span><button class="copy" type="button">Copy</button></div>
+  <pre tabindex="0"><code>node client/take-exam.mjs --answers answers.json
+node client/my-usage.mjs</code></pre>
+</div>
+          <p class="tip">Check that your key file is readable and that your test credit balance covers the call.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="stats" aria-labelledby="stats-heading">
+    <div class="section-head"><h2 id="stats-heading">Public statistics</h2></div>
+    <div class="card">
+      <p class="stats-status" id="stats-status" role="status">No statistics yet</p>
+      <dl class="metrics" id="stats-metrics" hidden>
+        <div><dt>Distinct DIDs</dt><dd id="unique-dids">—</dd></div>
+        <div><dt>Graded attempts</dt><dd id="graded-attempts">—</dd></div>
+      </dl>
+      <table id="score-table" hidden>
+        <caption>Score distribution</caption>
+        <thead><tr><th scope="col">Total score</th><th scope="col">DIDs (best score)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="tip">This is a snapshot taken on 24 December 2026 (JST). So far every attempt is the maintainer’s own test run. The CLI shows live numbers.</p>
+    </div>
+    <div class="command">
+  <div class="command-head"><span>Shell</span><span class="copy-result" role="status"></span><button class="copy" type="button">Copy</button></div>
+  <pre tabindex="0"><code>node client/stats.mjs</code></pre>
+</div>
+  </section>
+
+  <section id="agents" aria-labelledby="agents-heading">
+    <div class="section-head"><h2 id="agents-heading">For agents</h2></div>
+    <div class="grid">
+      <div class="card">
+        <h3>Questions and machine-readable guide</h3>
+        <ul class="list">
+          <li><a href="../exam/questions_ja_12.json" data-repo-file="exam/questions_ja_12.json"><code>exam/questions_ja_12.json</code></a></li>
+          <li><a href="../exam/PROMPT_ja.md" data-repo-file="exam/PROMPT_ja.md"><code>exam/PROMPT_ja.md</code></a></li>
+          <li><a href="llms.txt"><code>llms.txt</code></a></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Practise first</h3>
+        <p>Four <a href="../exam/practice_ja_4.json" data-repo-file="exam/practice_ja_4.json">practice questions</a> have public answers, no attempt limit and per-question results. Run <code>node client/practice.mjs</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="limits-heading">
+    <div class="section-head"><h2 id="limits-heading">Limits</h2></div>
+    <div class="card"><ul class="list"><li>The exam runs on the Terminal 3 testnet and uses test credits.</li><li>The benchmark contains just 12 Japanese-language questions.</li><li>The score measures agreement with this exam’s grading rules.</li></ul></div>
+  </section>
+
+  <section aria-labelledby="sources-heading">
+    <div class="section-head"><h2 id="sources-heading">Official Terminal 3 resources</h2></div>
+    <div class="card"><ul class="list"><li><a href="https://terminal3.io/products/agent-developer-kit">Agent Developer Kit</a></li><li><a href="https://docs.terminal3.io/developers/adk/get-started/prerequisites/request-test-tokens">Claim your developer key and test credits</a></li><li><a href="https://docs.terminal3.io/developers/adk/get-started/quickstart">Quickstart</a></li><li><a href="https://docs.terminal3.io/t3n/how-t3n-works/tees">TEE node and contract execution</a></li><li><a href="https://terminal3.io/terms-of-service">Terminal 3 Terms of Service</a></li><li><a href="https://registry.npmjs.org/@terminal3%2ft3n-sdk/5.49.0">npm registry metadata for @terminal3/t3n-sdk 5.49.0</a></li></ul></div>
+  </section>
+</main>
+<footer><div class="wrap">Japanese Agent Exam · Running on Terminal 3 testnet</div></footer>
+<script>
+  const messages = {"copied": "Copied", "copyFailed": "Select and copy the text", "statsError": "Could not load statistics"};
+
+  // Pages serves /docs by itself. Resolve links to the repo files on github.io.
+  if (location.hostname.endsWith('.github.io')) {
+    const owner = location.hostname.slice(0, -'.github.io'.length);
+    const firstPart = location.pathname.split('/')[1];
+    const repo = firstPart && !['index.html', 'en.html'].includes(firstPart)
+      ? firstPart
+      : location.hostname;
+    for (const link of document.querySelectorAll('[data-repo-file]')) {
+      link.href = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${link.dataset.repoFile}`;
+    }
+  }
+
+  for (const button of document.querySelectorAll('.copy')) {
+    button.addEventListener('click', async () => {
+      const block = button.closest('.command');
+      const code = block.querySelector('code').textContent;
+      const feedback = block.querySelector('.copy-result');
+      feedback.textContent = '';
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch {
+        const input = document.createElement('textarea');
+        input.value = code;
+        input.setAttribute('readonly', '');
+        input.style.cssText = 'position:fixed;opacity:0;inset:0 auto auto 0';
+        document.body.append(input);
+        input.select();
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch { /* Clipboard unavailable. */ }
+        input.remove();
+        button.focus();
+        if (!copied) {
+          feedback.textContent = messages.copyFailed;
+          return;
+        }
+      }
+      feedback.textContent = messages.copied;
+    });
+  }
+
+  async function loadStats() {
+    const status = document.querySelector('#stats-status');
+    try {
+      const response = await fetch('stats.json', { cache: 'no-cache' });
+      if (!response.ok) throw new Error('stats.json');
+      const stats = await response.json();
+      if (!stats || typeof stats !== 'object' || Array.isArray(stats)) throw new Error('stats.json');
+      const isCount = value => Number.isSafeInteger(value) && value >= 0;
+      const format = new Intl.NumberFormat(document.documentElement.lang);
+      const metrics = [
+        ['#unique-dids', stats.unique_dids],
+        ['#graded-attempts', stats.graded_attempts],
+      ];
+      const hasMetrics = metrics.some(([, value]) => isCount(value));
+      if (hasMetrics) {
+        for (const [selector, value] of metrics) {
+          if (isCount(value)) document.querySelector(selector).textContent = format.format(value);
+        }
+        document.querySelector('#stats-metrics').hidden = false;
+      }
+      const distribution = stats.score_distribution;
+      const scores = distribution && typeof distribution === 'object' && !Array.isArray(distribution)
+        ? Object.entries(distribution).filter(([score, count]) => /^(?:[0-9]|1[0-2])$/.test(score) && isCount(count))
+        : [];
+      if (scores.length) {
+        const body = document.querySelector('#score-table tbody');
+        for (const [score, count] of scores) {
+          const row = body.insertRow();
+          const label = document.createElement('th');
+          label.scope = 'row';
+          label.textContent = score;
+          row.append(label);
+          row.insertCell().textContent = format.format(count);
+        }
+        document.querySelector('#score-table').hidden = false;
+      }
+      status.hidden = hasMetrics || scores.length > 0;
+    } catch {
+      status.textContent = messages.statsError;
+    }
+  }
+
+  if (location.protocol !== 'file:') loadStats();
+</script>
+</body>
+</html>

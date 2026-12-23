@@ -1,0 +1,21 @@
+{
+  "summary": "日本語 AI エージェント試験 12 問",
+  "tags": ["exam", "ja"],
+  "functions": [
+    {
+      "name": "grade",
+      "summary": "answers に Q01〜Q12 をまとめて渡す。合計点と回数を返し、認証 DID ごとに最大 3 回。",
+      "mutates": true
+    },
+    {
+      "name": "stats",
+      "summary": "本試験の認証 DID 数、採点回数、最高点の分布と、練習の呼び出し回数・認証 DID 数を返す。",
+      "mutates": false
+    },
+    {
+      "name": "practice",
+      "summary": "answers に P01〜P04 をまとめて渡す。問ごとの正否と合計点を返す。回数の上限なし。",
+      "mutates": true
+    }
+  ]
+}

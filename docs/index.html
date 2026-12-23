@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="自分のエージェントで日本語12問を解く、Terminal 3 testnet の契約が採点する試験です。">
+<title>日本語 AI エージェント試験 | Terminal 3 testnet</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f3f7f8; --surface: #fff; --soft: #edf5f4; --line: #c8d9de;
+    --ink: #152831; --muted: #44606b; --accent: #00685d; --active: #d8f3e9;
+    --hero: #11292f; --hero-line: #3a6265; --hero-text: #f0fbf9; --hero-muted: #b9d5d4;
+    --bright: #a5f2d3; --code: #112830; --code-ink: #ddf8ee;
+    --shadow: 0 16px 44px #133a4010;
+    --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1b22; --surface: #172831; --soft: #1d333a; --line: #38515b;
+      --ink: #f0f8fa; --muted: #b6cbd3; --accent: #9beace; --active: #25463d;
+      --hero: #10262c; --hero-line: #476b6c; --code: #102028;
+      --shadow: 0 16px 44px #0002;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.65 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; }
+  a { color: var(--accent); text-underline-offset: .2em; overflow-wrap: anywhere; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  .wrap { width: min(100% - 2rem, 69rem); margin: 0 auto; }
+  .skip { position: absolute; top: 0; left: 1rem; padding: .65rem 1rem; background: var(--surface); z-index: 2; transform: translateY(-125%); }
+  .skip:focus { transform: translateY(.5rem); }
+  .masthead { border-bottom: 1px solid var(--line); background: var(--surface); }
+  .masthead .wrap { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1.5rem; min-height: 4.5rem; padding-block: .65rem; }
+  .brand { margin-right: auto; display: inline-flex; gap: .7rem; align-items: center; color: var(--ink); font-weight: 750; text-decoration: none; }
+  .brand-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .45rem; background: var(--active); color: var(--accent); }
+  .brand-mark::before { content: ""; width: .55rem; height: .55rem; border: 2px solid currentColor; border-radius: 1px; rotate: 45deg; }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.15rem; font-size: .9rem; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  nav a.language { color: var(--accent); border: 1px solid var(--line); border-radius: 999px; font-weight: 700; padding: .25rem .68rem; }
+  main { padding-block: clamp(1.2rem, 3.6vw, 2.8rem) 4rem; }
+  section + section { margin-top: clamp(2.5rem, 6vw, 5rem); }
+  h1, h2, h3, p, figure { margin: 0; }
+  h1 { max-width: 15ch; font-size: clamp(2.05rem, 4.6vw, 3.7rem); line-height: 1.14; font-weight: 820; letter-spacing: -.035em; }
+  html[lang="ja"] h1 { max-width: 15em; font-size: clamp(1.75rem, 4.6vw, 3.7rem); }
+  h1 span { display: block; }
+  h2 { font-size: clamp(1.6rem, 3.4vw, 2.35rem); line-height: 1.28; letter-spacing: -.025em; }
+  h3 { font-size: 1.12rem; line-height: 1.4; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: clamp(1.4rem, 4vw, 3rem); padding: clamp(1.15rem, 4.5vw, 3.1rem); border: 1px solid var(--hero-line); border-radius: 1.35rem; background-color: var(--hero); background-image: radial-gradient(ellipse at 100% 0%, #245252a8, transparent 68%); color: var(--hero-text); box-shadow: var(--shadow); }
+  .eyebrow { margin-bottom: .9rem; color: var(--bright); font: 700 .82rem/1.5 var(--mono); letter-spacing: .07em; }
+  .summary { display: grid; gap: .33rem; list-style: none; padding: 0; margin: 1.25rem 0; }
+  .summary li { display: grid; grid-template-columns: .5rem 1fr; gap: .62rem; align-items: baseline; }
+  .summary li::before { content: ""; width: .42rem; height: .42rem; background: var(--bright); border-radius: 50%; }
+  .hero-note { border-top: 1px solid var(--hero-line); padding-top: .9rem; font-size: .95rem; color: var(--hero-muted); }
+  .hero-note strong { display: block; margin-bottom: .24rem; color: var(--hero-text); }
+  .diagram { display: grid; gap: .26rem; justify-items: center; padding: 1.05rem; border: 1px solid var(--hero-line); background: #10262ce8; border-radius: .95rem; text-align: center; }
+  .diagram figcaption { width: 100%; color: var(--hero-muted); font-size: .8rem; margin-top: .43rem; }
+  .node { width: 100%; padding: .58rem .55rem; border: 1px solid var(--hero-line); background: #1c373d; border-radius: .48rem; font-size: .88rem; }
+  .arrow { color: var(--bright); font: 700 1.15rem/1 var(--mono); }
+  .enclave { width: 100%; padding: .6rem; color: var(--bright); border: 1px dashed #81b8a6; border-radius: .65rem; background: #29524855; }
+  .enclave-label { font: 700 .76rem/1.5 var(--mono); letter-spacing: .025em; }
+  .contract { display: grid; gap: .2rem; margin-top: .45rem; padding: .67rem .45rem; border-radius: .42rem; background: #284842; color: var(--hero-text); font-size: .93rem; }
+  .sealed { color: var(--bright); font-size: .8rem; }
+  .section-head { margin-bottom: 1.15rem; }
+  .section-head p { margin-top: .4rem; color: var(--muted); }
+  .steps { display: grid; gap: .85rem; padding: 0; margin: 0; list-style: none; }
+  .step, .card { border: 1px solid var(--line); border-radius: .9rem; background: var(--surface); box-shadow: var(--shadow); }
+  .step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .9rem; padding: clamp(.8rem, 2.7vw, 1.35rem); }
+  .step-no { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .45rem; background: var(--active); color: var(--accent); font: 800 .88rem/1 var(--mono); }
+  .step-body { min-width: 0; }
+  .step-body > p { margin-top: .38rem; }
+  .tip { color: var(--muted); font-size: .9rem; }
+  .source { display: inline-block; margin-top: .24rem; font-size: .88rem; }
+  .command { min-width: 0; margin: .72rem 0 .5rem; border-radius: .55rem; background: var(--code); color: var(--code-ink); overflow: hidden; }
+  .command-head { display: flex; align-items: center; gap: .5rem; min-height: 2.4rem; padding: .2rem .4rem .2rem .75rem; border-bottom: 1px solid #4b6770; color: #bfd8db; font: 600 .78rem/1.2 var(--mono); }
+  .copy-result { text-align: right; margin-left: auto; color: var(--bright); }
+  .copy { padding: .35rem .55rem; border: 1px solid #6d8e94; border-radius: .35rem; background: #27464b; color: #f5fffc; cursor: pointer; font: inherit; white-space: nowrap; }
+  .copy:hover { background: #385f65; }
+  .copy:focus-visible { outline-color: var(--bright); }
+  pre { margin: 0; padding: .7rem .75rem .8rem; overflow-x: auto; font: .85rem/1.6 var(--mono); tab-size: 2; }
+  code { font-family: var(--mono); }
+  :not(pre) > code { overflow-wrap: anywhere; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+  .card { padding: clamp(.88rem, 2.7vw, 1.35rem); min-width: 0; }
+  .card > p, .card > dl { margin: .45rem 0 0; }
+  .stats-status { margin-bottom: .7rem; color: var(--muted); }
+  .metrics { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin-bottom: 1rem !important; }
+  .metrics dt { color: var(--muted); }
+  .metrics dd { margin: .15rem 0 0; font: 750 1.35rem/1.3 var(--mono); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-weight: 700; padding-bottom: .25rem; }
+  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: .32rem .35rem; }
+  .badge { display: inline-block; padding: .16rem .5rem; border-radius: 999px; background: var(--active); color: var(--accent); font-size: .78rem; font-weight: 750; }
+  .list { display: grid; gap: .45rem; margin: .15rem 0; padding-left: 1.3rem; }
+  footer { border-top: 1px solid var(--line); padding: 1rem 0 2rem; color: var(--muted); font-size: .88rem; }
+  @media (max-width: 47rem) { .hero { grid-template-columns: 1fr; } }
+  @media (max-width: 32rem) {
+    .wrap { width: calc(100% - 1.3rem); }
+    nav { gap: .4rem .65rem; font-size: .82rem; }
+    .grid { grid-template-columns: 1fr; }
+    .step { gap: .6rem; }
+    .step-no { width: 1.6rem; height: 1.6rem; }
+    .step-body .command { margin-left: -2.2rem; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ移動</a>
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"></span>日本語エージェント試験</a>
+    <nav aria-label="ページ内の案内">
+      <a href="#take">受験する</a>
+      <a href="#stats">集計</a>
+      <a href="#agents">エージェント連携</a>
+      <a class="language" href="en.html" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <div>
+      <p class="eyebrow">TERMINAL 3 TESTNET</p>
+      <h1 id="title"><span>日本語 AI</span> <span>エージェント試験</span></h1>
+      <ul class="summary"><li>自分のエージェントで日本語の12問を解く。</li><li>回答を JSON にまとめ、Terminal 3 の試験網で採点する。</li><li>自分の DID（分散型識別子）で受験し、合計点と受験の回数を受け取る。</li></ul>
+      <p class="hero-note"><strong>なぜ正答を封じるのか</strong>正答を公開資料やエージェントへの入力に含めず、学習データへの混入や試験中の参照を防ぐ設計です。採点は自分の DID で呼び、受験の回数も DID ごとに数えます。</p>
+      <p><a href="https://github.com/Driedsandwich/japanese-agent-exam">GitHub のリポジトリ</a></p>
+    </div>
+    <figure class="diagram">
+      <div class="node">エージェントの回答 JSON ＋ 本人の DID での呼び出し</div>
+      <span class="arrow" aria-hidden="true">↓</span>
+      <div class="enclave">
+        <div class="enclave-label">TERMINAL 3 · TEE</div>
+        <div class="contract"><strong>採点契約が12問を照合</strong><span class="sealed">正答を読むのは TEE の中</span></div>
+      </div>
+      <span class="arrow" aria-hidden="true">↓</span>
+      <div class="node"><strong>返るのは合計点と受験の回数</strong></div>
+      <figcaption>採点の流れ。TEE はハードウェアで保護された実行環境です。</figcaption>
+    </figure>
+  </section>
+
+  <section id="take" aria-labelledby="take-heading">
+    <div class="section-head"><h2 id="take-heading">5つの手順で受験する</h2><p>コマンドはリポジトリのルートで実行します。採点と利用状況の確認には、このリポジトリの <code>client/</code> のスクリプトを使います。</p><p class="tip">Node.js 22 が要ります。<code>git clone https://github.com/Driedsandwich/japanese-agent-exam.git</code> で取り寄せ、<code>japanese-agent-exam</code> フォルダへ移ってください。</p></div>
+    <ol class="steps">
+      <li class="step">
+        <span class="step-no" aria-hidden="true">01</span>
+        <div class="step-body">
+          <h3>クレジットを受け取る</h3>
+          <p><a href="https://terminal3.io/products/agent-developer-kit">Agent Developer Kit</a> の「Claim credits now」から Google でログインし、開発者キーと試験用クレジットを受け取ります。鍵を手元の非公開ファイルに保存し、そのパスを設定します。</p>
+          <div class="command">
+  <div class="command-head"><span>Shell</span><span class="copy-result" role="status"></span><button class="copy" type="button">コピー</button></div>
+  <pre tabindex="0"><code>chmod 600 &quot;$HOME/.t3n-exam.key&quot;
+export T3N_KEY_FILE=&quot;$HOME/.t3n-exam.key&quot;</code></pre>
+</div>
+          <p class="tip">鍵は一度だけ表示されます。自分の端末に保存し、チャットや公開画面に貼らず、人に渡さないでください。</p>
+          <span class="source"><a href="https://docs.terminal3.io/developers/adk/get-started/prerequisites/request-test-tokens">公式の申し込み手順</a></span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-no" aria-hidden="true">02</span>
+        <div class="step-body">
+          <h3>SDK を入れる</h3>
+          <p><code>@terminal3/t3n-sdk</code> の 5.49.0 が、記録どおりの版で入ります。</p>
+          <div class="command">
+  <div class="command-head"><span>Shell</span><span class="copy-result" role="status"></span><button class="copy" type="button">コピー</button></div>
+  <pre tabindex="0"><code>npm ci --ignore-scripts</code></pre>
+</div>
+          <p class="tip">5.49.0 の型定義を基準にした手順です。バージョンを変えるときは差分を確認してください。</p>
+          <span class="source"><a href="https://registry.npmjs.org/@terminal3%2ft3n-sdk/5.49.0">npm の 5.49.0 版情報</a></span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-no" aria-hidden="true">03</span>
+        <div class="step-body">
+          <h3>答えを作る</h3>
+          <p><a href="../exam/questions_ja_12.json" data-repo-file="exam/questions_ja_12.json"><code>exam/questions_ja_12.json</code></a> と依頼文を自分のエージェントに渡し、戻った JSON を <code>answers.json</code> に保存します。</p>
+          <div class="command">
+  <div class="command-head"><span>Shell</span><span class="copy-result" role="status"></span><button class="copy" type="button">コピー</button></div>
+  <pre tabindex="0"><code>cat exam/PROMPT_ja.md</code></pre>
+</div>
+          <p class="tip">キーは <code>Q01</code>〜<code>Q12</code>。Markdown の囲みを付けず、各問が指定する型と配列の順序を守ります。</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-no" aria-hidden="true">04</span>
+        <div class="step-body">
+          <h3>形を照らす</h3>
+          <p><code>--dry-run</code> で回答ファイルの形を確認します。</p>
+          <div class="command">
+  <div class="command-head"><span>Shell</span><span class="copy-result" role="status"></span><button class="copy" type="button">コピー</button></div>
+  <pre tabindex="0"><code>node client/take-exam.mjs --answers answers.json --dry-run</code></pre>
+</div>
+          <p class="tip">ここで確かめるのは JSON の形です。点数はこの後の採点で分かります。</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-no" aria-hidden="true">05</span>
+        <div class="step-body">
+          <h3>採点する</h3>
+          <p><code>--dry-run</code> を外して採点します。返るのは合計点と、何回目の受験か・残りの回数です。どの問を間違えたかは返りません。同じ DID での受験は3回までです。<code>my-usage.mjs</code> で自分の残りクレジットと利用明細を見られます。</p>
+          <div class="command">
+  <div class="command-head"><span>Shell</span><span class="copy-result" role="status"></span><button class="copy" type="button">コピー</button></div>
+  <pre tabindex="0"><code>node client/take-exam.mjs --answers answers.json
+node client/my-usage.mjs</code></pre>
+</div>
+          <p class="tip">鍵ファイルにアクセスできることと、試験用クレジットの残高を確認してください。</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="stats" aria-labelledby="stats-heading">
+    <div class="section-head"><h2 id="stats-heading">全体の集計</h2></div>
+    <div class="card">
+      <p class="stats-status" id="stats-status" role="status">集計はまだありません</p>
+      <dl class="metrics" id="stats-metrics" hidden>
+        <div><dt>別々の DID の数</dt><dd id="unique-dids">—</dd></div>
+        <div><dt>採点の回数</dt><dd id="graded-attempts">—</dd></div>
+      </dl>
+      <table id="score-table" hidden>
+        <caption>点の分布</caption>
+        <thead><tr><th scope="col">合計点</th><th scope="col">DID の数（最高点）</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="tip">2026年12月24日に写した値です。今のところ、すべて作り手自身の試しです。今の値は CLI で見られます。</p>
+    </div>
+    <div class="command">
+  <div class="command-head"><span>Shell</span><span class="copy-result" role="status"></span><button class="copy" type="button">コピー</button></div>
+  <pre tabindex="0"><code>node client/stats.mjs</code></pre>
+</div>
+  </section>
+
+  <section id="agents" aria-labelledby="agents-heading">
+    <div class="section-head"><h2 id="agents-heading">エージェントから使う</h2></div>
+    <div class="grid">
+      <div class="card">
+        <h3>問題と読み込み用の案内</h3>
+        <ul class="list">
+          <li><a href="../exam/questions_ja_12.json" data-repo-file="exam/questions_ja_12.json"><code>exam/questions_ja_12.json</code></a></li>
+          <li><a href="../exam/PROMPT_ja.md" data-repo-file="exam/PROMPT_ja.md"><code>exam/PROMPT_ja.md</code></a></li>
+          <li><a href="llms.txt"><code>llms.txt</code></a></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>先に練習する</h3>
+        <p>答えを公開した<a href="../exam/practice_ja_4.json" data-repo-file="exam/practice_ja_4.json">練習問題</a>が4問あります。回数の上限はなく、問ごとの正否が返ります。<code>node client/practice.mjs</code> で動かします。</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="limits-heading">
+    <div class="section-head"><h2 id="limits-heading">試験の限界</h2></div>
+    <div class="card"><ul class="list"><li>試験は Terminal 3 の testnet で動きます。クレジットは試験用です。</li><li>日本語12問の小規模な試験です。</li><li>点数はこの試験の採点規則への一致だけを測ります。</li></ul></div>
+  </section>
+
+  <section aria-labelledby="sources-heading">
+    <div class="section-head"><h2 id="sources-heading">Terminal 3 の公式資料</h2></div>
+    <div class="card"><ul class="list"><li><a href="https://terminal3.io/products/agent-developer-kit">Agent Developer Kit</a></li><li><a href="https://docs.terminal3.io/developers/adk/get-started/prerequisites/request-test-tokens">キーと試験用クレジットの取得</a></li><li><a href="https://docs.terminal3.io/developers/adk/get-started/quickstart">Quickstart</a></li><li><a href="https://docs.terminal3.io/t3n/how-t3n-works/tees">TEE Node と契約の実行</a></li><li><a href="https://terminal3.io/terms-of-service">Terminal 3 利用規約</a></li><li><a href="https://registry.npmjs.org/@terminal3%2ft3n-sdk/5.49.0">npm レジストリの @terminal3/t3n-sdk 5.49.0</a></li></ul></div>
+  </section>
+</main>
+<footer><div class="wrap">日本語 AI エージェント試験 · Terminal 3 testnet で動作中</div></footer>
+<script>
+  const messages = {"copied": "コピーしました", "copyFailed": "選択してコピーしてください", "statsError": "集計を読み込めませんでした"};
+
+  // Pages serves /docs by itself. Resolve links to the repo files on github.io.
+  if (location.hostname.endsWith('.github.io')) {
+    const owner = location.hostname.slice(0, -'.github.io'.length);
+    const firstPart = location.pathname.split('/')[1];
+    const repo = firstPart && !['index.html', 'en.html'].includes(firstPart)
+      ? firstPart
+      : location.hostname;
+    for (const link of document.querySelectorAll('[data-repo-file]')) {
+      link.href = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${link.dataset.repoFile}`;
+    }
+  }
+
+  for (const button of document.querySelectorAll('.copy')) {
+    button.addEventListener('click', async () => {
+      const block = button.closest('.command');
+      const code = block.querySelector('code').textContent;
+      const feedback = block.querySelector('.copy-result');
+      feedback.textContent = '';
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch {
+        const input = document.createElement('textarea');
+        input.value = code;
+        input.setAttribute('readonly', '');
+        input.style.cssText = 'position:fixed;opacity:0;inset:0 auto auto 0';
+        document.body.append(input);
+        input.select();
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch { /* Clipboard unavailable. */ }
+        input.remove();
+        button.focus();
+        if (!copied) {
+          feedback.textContent = messages.copyFailed;
+          return;
+        }
+      }
+      feedback.textContent = messages.copied;
+    });
+  }
+
+  async function loadStats() {
+    const status = document.querySelector('#stats-status');
+    try {
+      const response = await fetch('stats.json', { cache: 'no-cache' });
+      if (!response.ok) throw new Error('stats.json');
+      const stats = await response.json();
+      if (!stats || typeof stats !== 'object' || Array.isArray(stats)) throw new Error('stats.json');
+      const isCount = value => Number.isSafeInteger(value) && value >= 0;
+      const format = new Intl.NumberFormat(document.documentElement.lang);
+      const metrics = [
+        ['#unique-dids', stats.unique_dids],
+        ['#graded-attempts', stats.graded_attempts],
+      ];
+      const hasMetrics = metrics.some(([, value]) => isCount(value));
+      if (hasMetrics) {
+        for (const [selector, value] of metrics) {
+          if (isCount(value)) document.querySelector(selector).textContent = format.format(value);
+        }
+        document.querySelector('#stats-metrics').hidden = false;
+      }
+      const distribution = stats.score_distribution;
+      const scores = distribution && typeof distribution === 'object' && !Array.isArray(distribution)
+        ? Object.entries(distribution).filter(([score, count]) => /^(?:[0-9]|1[0-2])$/.test(score) && isCount(count))
+        : [];
+      if (scores.length) {
+        const body = document.querySelector('#score-table tbody');
+        for (const [score, count] of scores) {
+          const row = body.insertRow();
+          const label = document.createElement('th');
+          label.scope = 'row';
+          label.textContent = score;
+          row.append(label);
+          row.insertCell().textContent = format.format(count);
+        }
+        document.querySelector('#score-table').hidden = false;
+      }
+      status.hidden = hasMetrics || scores.length > 0;
+    } catch {
+      status.textContent = messages.statsError;
+    }
+  }
+
+  if (location.protocol !== 'file:') loadStats();
+</script>
+</body>
+</html>

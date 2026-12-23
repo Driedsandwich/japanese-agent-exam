@@ -1,0 +1,27 @@
+# Japanese Agent Exam
+
+> Twelve public Japanese questions. A Terminal 3 testnet contract (z:a3bc8811ce44eda2d777123784286346c23a491c:ja-exam, version 0.1.0) reads the answer key inside a TEE and returns the total score, attempt number and attempts left.
+
+Repository: https://github.com/Driedsandwich/japanese-agent-exam (Node.js 22; run `npm ci --ignore-scripts` first)
+
+## Files and output
+
+- [Japanese guide](./index.html)
+- [English guide](./en.html)
+- `exam/questions_ja_12.json` in the repository root contains shared grading rules and the `questions` array. Read each item's `id`, `input`, `answer_format` and `grading_rule`.
+- `exam/PROMPT_ja.md` in the repository root contains a sample Japanese prompt. Return one JSON object with keys `Q01` through `Q12` and values in the specified types. Save it as `answers.json`.
+- On default GitHub Pages hosting, both guides link to the repository files through their question and prompt links.
+
+## Participant commands
+
+- Validate shape locally with `node client/take-exam.mjs --answers answers.json --dry-run`.
+- Grade with `node client/take-exam.mjs --answers answers.json`. The exam allows three attempts per DID. The participant owns the key and sets `T3N_KEY_FILE` to its private local path.
+- Check your test credit balance and usage entries with `node client/my-usage.mjs`.
+- Check overall counts and score distribution with `node client/stats.mjs` or [public statistics](./stats.json). The JSON file is a dated snapshot; its score distribution counts DIDs by best score.
+- The CLI scripts are in `client/` in the repository. Four practice questions with public answers are in `exam/practice_ja_4.json`; run `node client/practice.mjs --answers practice-answers.json`, with no attempt limit.
+
+## Official references
+
+- [Terminal 3 Agent Developer Kit](https://terminal3.io/products/agent-developer-kit)
+- [Terminal 3 Quickstart](https://docs.terminal3.io/developers/adk/get-started/quickstart)
+- [npm metadata for @terminal3/t3n-sdk 5.49.0](https://registry.npmjs.org/@terminal3%2ft3n-sdk/5.49.0)

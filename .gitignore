@@ -1,0 +1,8 @@
+node_modules/
+*.key
+*.pem
+.env
+answers.json
+answers_*.json
+.tools/
+target/
