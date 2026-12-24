@@ -27,6 +27,8 @@ cd japanese-agent-exam
 
 Run the commands from the repository root. Grading and usage commands use the `client/` scripts in this repository and call the exam contract on testnet: `z:a3bc8811ce44eda2d777123784286346c23a491c:ja-exam`, version `0.1.0` (already set in `client/config.json`). On 24 December 2026 (JST) the maintainer ran the flow from key authentication to grading; one graded attempt used about 150 test credits, and the free grant was 20,000.
 
+Since the evening of 24 December 2026 (JST), `grade`, `practice` and `stats` are public functions of the contract, so developers outside the maintainer's account can call them. Before that, outside callers were refused with `not_a_tenant_member`. The maintainer checked the change with a second, unfunded DID (`did:t3n:a5dce58dcc1ba9fb539d43173d5603ceeae08350`): the refusal changed from `not_a_tenant_member` to `InsufficientCredit`. That DID is a test identity, not a user. No outside developer has completed a graded run yet. In that check, a `stats` call required 10,000 credits to be available, although a call uses far less.
+
 1. Open the Agent Developer Kit, click **Claim credits now**, and sign in with Google. The official claim guide says the developer key is displayed once and linked to a DID and test credits. Save the key locally to a private file. Keep it out of chat, shared screens, and commits, and keep it to yourself. The examples use `$HOME/.t3n-exam.key`. `T3N_KEY_FILE` is the exam client’s path setting. [Agent Developer Kit](https://terminal3.io/products/agent-developer-kit) · [Claim guide](https://docs.terminal3.io/developers/adk/get-started/prerequisites/request-test-tokens) · [Terminal 3 terms](https://terminal3.io/terms-of-service)
 
    ```sh
@@ -122,6 +124,8 @@ cd japanese-agent-exam
 ```
 
 コマンドはリポジトリのルートで実行します。採点や利用状況の確認には、このリポジトリの `client/` スクリプトを使います。採点の契約は試験網の `z:a3bc8811ce44eda2d777123784286346c23a491c:ja-exam`（版 `0.1.0`）で、`client/config.json` に入れてあります。2026年12月24日に、作り手が鍵での認証から採点までを通しで動かしました。採点1回で使うのは試験用のクレジット約150で、無料でもらえる量は20,000です。
+
+2026年12月24日の夜から、契約の `grade`・`practice`・`stats` を、作り手以外の開発者も呼べる公開の関数にしました。それまでは、外からの呼び出しは `not_a_tenant_member` で断られていました。作り手がクレジットの無い2つ目の DID（`did:t3n:a5dce58dcc1ba9fb539d43173d5603ceeae08350`）で確かめ、断られる理由が `not_a_tenant_member` から `InsufficientCredit` に変わりました。この DID は確かめ用で、利用者ではありません。外の開発者が採点まで終えた例はまだありません。この確かめでは、`stats` を呼ぶのに10,000クレジットの残高が必要でした。実際に使う量はそれよりずっと少なめです。
 
 1. Agent Developer Kit の **Claim credits now** から Google でログインします。公式の申し込み手順では、開発者キーは一度だけ表示され、DID と試験用クレジットがひも付きます。鍵は自分の端末の非公開ファイルに保存し、チャットや共有画面に貼らず、コミットや他人への共有もしないでください。下の例では `$HOME/.t3n-exam.key` を使います。`T3N_KEY_FILE` は試験クライアントが読む鍵ファイルのパスです。 [Agent Developer Kit](https://terminal3.io/products/agent-developer-kit) · [公式の申し込み手順](https://docs.terminal3.io/developers/adk/get-started/prerequisites/request-test-tokens) · [Terminal 3 利用規約](https://terminal3.io/terms-of-service)
 

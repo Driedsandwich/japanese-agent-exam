@@ -48,3 +48,7 @@ sha256sum "$out/dist/ja_exam.wasm"
 ```
 
 `contract/wit/deps/` の 2 つのファイルは、Terminal 3 の公式の見本 [agent-vault-starter](https://github.com/Terminal-3/agent-vault-starter)（コミット `1c133f9`）から、そのまま写した。この 2 つだけは Apache-2.0 で、条文と NOTICE を同じフォルダに置いた。
+
+## 外の人に開く設定
+
+`deploy/deploy.mjs` は公開の関数を指定せずに登録する。登録した後に、SDK 5.50.0 以上の `tenant.contracts.setPublicFunctions({ tail: "ja-exam", public_functions: ["grade", "practice", "stats"] })` を持ち主の鍵で呼ばないと、外の人は `not_a_tenant_member` で断られる。版を上げるたびに呼び直す。 [Who can call your contract](https://docs.terminal3.io/developers/adk/get-started/walkthrough/register-contract.md#who-can-call-your-contract)
